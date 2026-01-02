@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Universe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        /* --- CORE STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Quicksand', sans-serif;
+            color: white;
+        }
+
+        /* --- BACKGROUND STARS --- */
+        .stars-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .star-dot {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            animation: twinkle var(--duration) ease-in-out infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* --- TITLE --- */
+        .title {
+            position: absolute;
+            top: 10%;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+            opacity: 0.9;
+            z-index: 10;
+            text-align: center;
+            width: 100%;
+            pointer-events: none;
+        }
+        .subtitle {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+
+        /* --- THE JAR --- */
+        .jar-container {
+            position: relative;
+            width: 200px;
+            height: 300px;
+            z-index: 5;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .jar-container:active { transform: scale(0.95); }
+        .jar-container:hover { transform: scale(1.02); }
+
+        /* Jar Body (Glass) */
+        .jar {
+            width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 40px 40px 20px 20px;
+            box-shadow: 
+                0 0 20px rgba(255, 255, 255, 0.1),
+                inset 0 0 30px rgba(255, 255, 255, 0.05);
+            position: relative;
+            backdrop-filter: blur(2px);
+            overflow: hidden;
+        }
+
+        /* Jar Neck */
+        .jar-neck {
+            position: absolute;
+            top: -20px; left: 50%;
+            transform: translateX(-50%);
+            width: 160px; height: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 5px;
+            z-index: 6;
+        }
+
+        /* Cork / Lid */
+        .jar-lid {
+            position: absolute;
+            top: -45px; left: 50%;
+            transform: translateX(-50%);
+            width: 150px; height: 35px;
+            background: #8d6e63;
+            border-radius: 5px 5px 15px 15px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+            z-index: 5;
+            transition: transform 0.3s;
+        }
+        
+        .jar-container.open .jar-lid {
+            transform: translateX(-50%) translateY(-30px) rotate(-10deg);
+        }
+
+        /* GLOWING ORBS INSIDE JAR */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff, var(--color));
+            box-shadow: 0 0 10px var(--color);
+            opacity: 0.8;
+            animation: floatInside 3s ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+        @keyframes floatInside {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* --- THE NOTE REVEAL --- */
+        .note-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            pointer-events: none;
+            perspective: 1000px;
+        }
+
+        .note-card {
+            width: 300px;
+            min-height: 200px;
+            background: linear-gradient(135deg, #fffcf5, #f0e6d2);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            color: #333;
+            text-align: center;
+            font-size: 1.2rem;
+            line-height: 1.5;
+            transform: scale(0) rotate(-10deg);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+        
+        .note-card.active {
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Paper texture line */
+        .note-card::before {
+            content: '';
+            position: absolute;
+            top: 15px; left: 15px; right: 15px; bottom: 15px;
+            border: 2px dashed #d4c5a9;
+            border-radius: 5px;
+            pointer-events: none;
+        }
+
+        .note-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: #5d4037;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: #ff7675;
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-family: 'Quicksand', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 118, 117, 0.4);
+            transition: 0.2s;
+        }
+        .close-btn:hover { background: #d63031; }
+
+        /* Floating star animation (transition element) */
+        .flying-star {
+            position: absolute;
+            width: 20px; height: 20px;
+            background: #ffeaa7;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #ffeaa7;
+            z-index: 50;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+        }
+
+        /* --- INSTRUCTION --- */
+        .hint {
+            position: absolute;
+            bottom: 15%;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: pulseText 2s infinite;
+        }
+        @keyframes pulseText { 0%,100%{opacity:0.4} 50%{opacity:0.8} }
+    </style>
+</head>
+<body>
+
+    <div class="stars-bg" id="starsBg"></div>
+
+    <div class="title">
+        For My Love
+        <div class="subtitle">Open a star when you miss me</div>
+    </div>
+
+    <div class="jar-container" id="jar">
+        <div class="jar-lid"></div>
+        <div class="jar-neck"></div>
+        <div class="jar" id="jarBody">
+            </div>
+    </div>
+
+    <div class="hint">Tap the jar</div>
+
+    <div class="flying-star" id="flyingStar"></div>
+
+    <div class="note-overlay" id="overlay">
+        <div class="note-card" id="noteCard">
+            <div class="note-text" id="noteContent">You are my favorite notification.</div>
+            <button class="close-btn" id="closeBtn">Keep it safe ❤️</button>
+        </div>
+    </div>
+
+    <script>
+        /* --- CUSTOMIZABLE MESSAGES --- 
+           Change these to your own personal jokes, memories, or compliments! */
+        const messages = [
+            "You are the best thing that ever happened to me.",
+            "I love your laugh more than anything.",
+            "Just thinking about you makes me smile.",
+            "You make the world feel less chaotic.",
+            "I love the way you look at me.",
+            "Can't wait to hold your hand again.",
+            "You are my safe space.",
+            "Every day with you is my favorite day.",
+            "You're cute. Like, really cute.",
+            "I promise to always buy you food.",
+            "You are my sunshine on a rainy day.",
+            "My heart beats faster when I see your name.",
+            "You deserve all the happiness in the world.",
+            "I am so proud of you.",
+            "Let's grow old together.",
+            "You are my serendipity."
+        ];
+
+        /* --- STARS BACKGROUND --- */
+        const starsBg = document.getElementById('starsBg');
+        for(let i=0; i<100; i++) {
+            const star = document.createElement('div');
+            star.className = 'star-dot';
+            const s = Math.random() * 3 + 1;
+            star.style.width = s + 'px';
+            star.style.height = s + 'px';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.setProperty('--duration', Math.random() * 3 + 2 + 's');
+            starsBg.appendChild(star);
+        }
+
+        /* --- JAR ORBS --- */
+        const jarBody = document.getElementById('jarBody');
+        const colors = ['#ff7675', '#74b9ff', '#ffeaa7', '#a29bfe', '#55efc4'];
+        
+        for(let i=0; i<15; i++) {
+            const orb = document.createElement('div');
+            orb.className = 'orb';
+            const size = Math.random() * 15 + 10;
+            orb.style.width = size + 'px';
+            orb.style.height = size + 'px';
+            orb.style.left = Math.random() * 80 + 10 + '%';
+            orb.style.top = Math.random() * 80 + 10 + '%';
+            orb.style.setProperty('--color', colors[Math.floor(Math.random()*colors.length)]);
+            orb.style.setProperty('--delay', Math.random() * 2 + 's');
+            jarBody.appendChild(orb);
+        }
+
+        /* --- INTERACTION --- */
+        const jar = document.getElementById('jar');
+        const overlay = document.getElementById('overlay');
+        const noteCard = document.getElementById('noteCard');
+        const noteContent = document.getElementById('noteContent');
+        const closeBtn = document.getElementById('closeBtn');
+        const flyingStar = document.getElementById('flyingStar');
+        
+        let isAnimating = false;
+
+        jar.addEventListener('click', () => {
+            if(isAnimating) return;
+            isAnimating = true;
+
+            // 1. Open Jar
+            jar.classList.add('open');
+
+            // 2. Animate Star flying out
+            // Get jar position
+            const jarRect = jar.getBoundingClientRect();
+            const startX = jarRect.left + jarRect.width / 2;
+            const startY = jarRect.top + jarRect.height / 2;
+
+            flyingStar.style.display = 'block';
+            flyingStar.style.left = startX + 'px';
+            flyingStar.style.top = startY + 'px';
+            
+            // Initial flash
+            flyingStar.animate([
+                { transform: 'translate(-50%, -50%) scale(0.5)', opacity: 1 },
+                { transform: `translate(-50%, -${window.innerHeight/2}px) scale(2)`, opacity: 0 }
+            ], {
+                duration: 800,
+                easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+            }).onfinish = () => {
+                flyingStar.style.display = 'none';
+                
+                // 3. Show Card
+                // Pick random message
+                const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+                noteContent.textContent = randomMsg;
+                
+                noteCard.classList.add('active');
+            };
+        });
+
+        closeBtn.addEventListener('click', () => {
+            noteCard.classList.remove('active');
+            
+            setTimeout(() => {
+                jar.classList.remove('open');
+                isAnimating = false;
+            }, 500);
+        });
+
+    </script>
+</body>
+</html>
